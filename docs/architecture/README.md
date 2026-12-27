@@ -122,7 +122,7 @@ Executable resolution order: `PRUSASLICER_PATH` → `PATH` (`prusa-slicer`, `Pru
 
 On Windows PrusaSlicer ships two programs: `prusa-slicer.exe` (the GUI build) writes nothing to stdout, so warnings and error text would be lost, and `prusa-slicer-console.exe` is the one a tool can use. Whichever way the executable was found, a `prusa-slicer.exe` with a `prusa-slicer-console.exe` beside it is replaced by the console build; without one, what the user chose is used as it is.
 
-Text files PrusaSlicer writes (the `--query-*` JSON) are read as UTF-8, because Python's default on Windows is a code page. CI runs the unit tests and the integration tests on Windows, against the official portable `.zip` with `prusa-slicer-console.exe` (`.github/scripts/setup-prusaslicer-windows.ps1` unpacks it and builds a throwaway data folder). That proves the process handling, the query output and slicing on Windows. The installer's folders (`Program Files\Prusa3D\PrusaSlicer`, per-user) and the `%APPDATA%\PrusaSlicer` data folder come from Prusa's installer and are unit-tested, but have not been tried on a real installed copy.
+Text files PrusaSlicer writes (the `--query-*` JSON) are read as UTF-8, because Python's default on Windows is a code page. CI runs the unit tests and the integration tests on Windows, against the official portable `.zip` with `prusa-slicer-console.exe` (`.github/scripts/setup-prusaslicer-windows.ps1` unpacks it and builds a throwaway data folder). That proves the process handling, the query output and slicing on Windows. The installer's `Program Files\Prusa3D\PrusaSlicer` folder and the `%APPDATA%\PrusaSlicer` data folder have been checked by hand on a real installed 2.9.7; the per-user folder is only unit-tested.
 
 ### Client registration
 
