@@ -78,7 +78,7 @@ claude mcp add prusaslicer \
   -- uvx prusaslicer-mcp
 ```
 
-**Claude Desktop and other clients** take the same command in their configuration file (on Windows, use the [Windows](#windows) version, which needs two more settings):
+**Claude Desktop and other clients** take the same command in their configuration file (on Windows, use the [Windows](#windows) version, which needs one more setting):
 
 ```json
 {
@@ -98,8 +98,20 @@ nonstandard install folder; quote paths containing spaces). `claude mcp list` sh
 
 ### Windows
 
-1. Install [uv](https://docs.astral.sh/uv/) (`winget install --id=astral-sh.uv`), then quit Claude Desktop completely and reopen it so that it finds `uvx`.
-2. For Claude Desktop, put this in `%APPDATA%\Claude\claude_desktop_config.json`, with your own user name in the three paths. If the file already has an `mcpServers` section, add only the `prusaslicer` entry to it.
+1. In PowerShell, install [uv](https://docs.astral.sh/uv/):
+
+   ```powershell
+   winget install --id=astral-sh.uv
+   ```
+
+2. Open a new PowerShell window, install a Python outside `AppData`, and print the full path of its `python.exe`:
+
+   ```powershell
+   uv python install 3.14 --install-dir "$HOME\.uv\python"
+   (Get-Item "$HOME\.uv\python\cpython-3.14.*\python.exe").FullName
+   ```
+
+3. For Claude Desktop, put this in `%APPDATA%\Claude\claude_desktop_config.json`, with your own user name, and in `UV_PYTHON` the path from step 2, written with forward slashes. If the file already has an `mcpServers` section, add only the `prusaslicer` entry to it.
 
    ```json
    {
@@ -109,25 +121,28 @@ nonstandard install folder; quote paths containing spaces). `claude mcp list` sh
          "args": ["prusaslicer-mcp"],
          "env": {
            "PRUSASLICER_MCP_OUTPUT_DIR": "C:/Users/you/prusaslicer-output",
-           "UV_PYTHON_INSTALL_DIR": "C:/Users/you/.uv/python",
-           "UV_CACHE_DIR": "C:/Users/you/.uv/cache"
+           "UV_PYTHON": "C:/Users/you/.uv/python/cpython-3.14.10-windows-x86_64-none/python.exe"
          }
        }
      }
    }
    ```
 
-3. Quit Claude Desktop completely and reopen it. The first start downloads Python, if uv needs it, and the server's packages, so it takes longer.
+4. Quit Claude Desktop completely (from the tray icon too) and reopen it. The first start downloads the server's packages, so it takes longer.
 
 For Claude Code in a terminal, use the command above, on one line in PowerShell (a trailing `\` does not continue a line there).
 
-**Why the two `UV_` settings?** Claude Desktop can be installed as a packaged Windows app, and Windows then redirects what it and the servers it starts write under `AppData` to a private folder. uv keeps its own Python there by default, looks for it at the normal path, and stops with this error, which Claude Desktop shows only as a server that disconnected:
+**Why `UV_PYTHON`?** uv reaches a Python it manages through a shortcut folder (a junction, such as `cpython-3.14-windows-x86_64-none`), and that fails for servers that Claude Desktop starts. Its log then shows one of these, while the app only says that the server disconnected:
 
 ```text
 error: Missing expected target directory for Python minor version link at `C:\Users\you\AppData\Roaming\uv\python\cpython-...`
 ```
 
-The settings keep uv's files outside `AppData`. Write them as full paths, not with `%USERPROFILE%` or `~`. If you already have the error, add them and restart Claude Desktop; there is nothing to uninstall.
+```text
+The path cannot be traversed because it contains an untrusted mount point. (os error 448)
+```
+
+The first appears when uv installed Python from inside the app, because Windows keeps what a packaged app writes under `AppData` in a private folder. The second is a Windows protection that refuses to follow the junction, wherever it is. Giving uv the full path of `python.exe`, in the folder with the complete version number, avoids both. If you remove or replace that Python, update the path.
 
 Also note:
 

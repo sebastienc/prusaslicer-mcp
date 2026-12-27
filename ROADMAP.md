@@ -8,7 +8,7 @@ When an item ships, move it to **Done** and update the README and architecture d
 
 ### Project
 
-- Windows: the lookups that differ (install folders, the console build, UTF-8 query output) are done, the process tests run on every platform, and CI runs the unit and integration tests on Windows against the real PrusaSlicer 2.9.7 (the portable zip). The server has also been run with the configuration Claude Desktop uses, against a copy from Prusa's installer in `Program Files`; the README covers the uv settings Claude Desktop needs there.
+- Windows: the lookups that differ (install folders, the console build, UTF-8 query output) are done, the process tests run on every platform, and CI runs the unit and integration tests on Windows against the real PrusaSlicer 2.9.7 (the portable zip). The server has also been run with the configuration Claude Desktop uses, against a copy from Prusa's installer in `Program Files`; the README covers the uv setting Claude Desktop needs there.
 - Open source under the MIT licence and published to PyPI as `prusaslicer-mcp` through trusted publishing from the release workflow, with contributing and security policies and a CI job that builds and installs the package ([ADR 0020](docs/decisions/0020-open-source-and-publish-to-pypi.md)).
 
 ### Tools
