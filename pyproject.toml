@@ -107,7 +107,9 @@ format-check = { cmd = "uv format --check", help = "Fail if any file needs forma
 typecheck-ty = { cmd = "uv check --ty-version 0.0.104", help = "Type-check with ty (uv check), pinned because ty is pre-1.0" }
 typecheck-pyright = { cmd = "pyright", help = "Type-check with pyright" }
 typecheck = { sequence = ["typecheck-ty", "typecheck-pyright"], help = "Type-check with both checkers" }
-audit = { cmd = "uv audit", help = "Check locked dependencies for known vulnerabilities" }
+# GHSA-rr9w-vmjp-9cg9: Pillow's ImageMath, which this project does not use; no fixed release yet.
+# The audit fails again once there is one: upgrade Pillow then and drop the flag.
+audit = { cmd = "uv audit --ignore-until-fixed GHSA-rr9w-vmjp-9cg9", help = "Check locked dependencies for known vulnerabilities" }
 test = { cmd = "pytest -m 'not integration'", help = "Unit tests; no PrusaSlicer needed" }
 test-integration = { cmd = "pytest -m integration", help = "Integration tests; need a real PrusaSlicer" }
 test-all = { cmd = "pytest", help = "Every test (integration tests skip when PrusaSlicer is absent)" }
