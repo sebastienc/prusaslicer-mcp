@@ -78,7 +78,7 @@ claude mcp add prusaslicer \
   -- uvx prusaslicer-mcp
 ```
 
-**Claude Desktop and other clients** take the same command in their configuration file:
+**Claude Desktop and other clients** take the same command in their configuration file (on Windows, use the [Windows](#windows) version, which needs two more settings):
 
 ```json
 {
@@ -96,12 +96,47 @@ Set `PRUSASLICER_MCP_OUTPUT_DIR`: the default, `./output`, is relative to wherev
 which is rarely a folder you want G-code in. `PRUSASLICER_PATH` is only needed when auto-detection fails (a
 nonstandard install folder; quote paths containing spaces). `claude mcp list` should show `prusaslicer`.
 
-**On Windows** the same commands work. Install [uv](https://docs.astral.sh/uv/) first (`winget install --id=astral-sh.uv`), and note:
+### Windows
+
+1. Install [uv](https://docs.astral.sh/uv/) (`winget install --id=astral-sh.uv`), then quit Claude Desktop completely and reopen it so that it finds `uvx`.
+2. For Claude Desktop, put this in `%APPDATA%\Claude\claude_desktop_config.json`, with your own user name in the three paths. If the file already has an `mcpServers` section, add only the `prusaslicer` entry to it.
+
+   ```json
+   {
+     "mcpServers": {
+       "prusaslicer": {
+         "command": "uvx",
+         "args": ["prusaslicer-mcp"],
+         "env": {
+           "PRUSASLICER_MCP_OUTPUT_DIR": "C:/Users/you/prusaslicer-output",
+           "UV_PYTHON_INSTALL_DIR": "C:/Users/you/.uv/python",
+           "UV_CACHE_DIR": "C:/Users/you/.uv/cache"
+         }
+       }
+     }
+   }
+   ```
+
+3. Quit Claude Desktop completely and reopen it. The first start downloads Python, if uv needs it, and the server's packages, so it takes longer.
+
+For Claude Code in a terminal, use the command above, on one line in PowerShell (a trailing `\` does not continue a line there).
+
+**Why the two `UV_` settings?** Claude Desktop can be installed as a packaged Windows app, and Windows then redirects what it and the servers it starts write under `AppData` to a private folder. uv keeps its own Python there by default, looks for it at the normal path, and stops with this error, which Claude Desktop shows only as a server that disconnected:
+
+```text
+error: Missing expected target directory for Python minor version link at `C:\Users\you\AppData\Roaming\uv\python\cpython-...`
+```
+
+The settings keep uv's files outside `AppData`. Write them as full paths, not with `%USERPROFILE%` or `~`. If you already have the error, add them and restart Claude Desktop; there is nothing to uninstall.
+
+Also note:
 
 - Write paths with forward slashes (`C:/Users/you/prusaslicer-output`) or doubled backslashes in JSON.
 - The server looks for PrusaSlicer in `Program Files` (`Prusa3D\PrusaSlicer`) and in your `AppData\Local\Programs` folder, and uses `prusa-slicer-console.exe`: the other program, `prusa-slicer.exe`, is the GUI build and writes nothing a tool can read. If you give it the GUI one and the console one sits beside it, the console one is used. For a portable unzip anywhere else, set `PRUSASLICER_PATH`.
-- Claude Desktop keeps its configuration in `%APPDATA%\Claude\claude_desktop_config.json`.
-- CI runs the unit and integration tests on Windows against the portable PrusaSlicer 2.9.7 zip. The Windows installer's own folders are searched but have not been tried on a real installation, so if PrusaSlicer is not found, set `PRUSASLICER_PATH` and please open an issue.
+- If the server does not start, read `mcp-server-prusaslicer.log` in `%LOCALAPPDATA%\Claude\Logs`, or in `%APPDATA%\Claude\logs` if it is not there.
+- Tested with the configuration above and PrusaSlicer 2.9.7 from Prusa's installer in `Program Files`, and in CI against the portable zip. A per-user install is searched for but has not been tried, so if PrusaSlicer is not found, set `PRUSASLICER_PATH` and please open an issue.
+
+### Environment variables
 
 These are ordinary environment variables, so give them through the client's `env` setting, as above. The `.env`
 file in a clone is only a convenience for development.
